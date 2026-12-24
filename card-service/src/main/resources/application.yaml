@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: card-service
+
+server:
+  port: ${CARD_SERVER_PORT:8082}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+issuer:
+  cards:
+    - id: c0000000-0000-4000-8000-000000000001
+      pan-token: 7a000000-0000-4000-8000-000000000001
+      account-id: a0000000-0000-4000-8000-000000000001
+      status: ACTIVE
+      expiry: "2812"
+      single-limit: 2000000
+    - id: c0000000-0000-4000-8000-000000000002
+      pan-token: 7a000000-0000-4000-8000-000000000002
+      account-id: a0000000-0000-4000-8000-000000000002
+      status: ACTIVE
+      expiry: "2709"
+      single-limit: 1000000
+    - id: c0000000-0000-4000-8000-000000000003
+      pan-token: 7a000000-0000-4000-8000-000000000003
+      account-id: a0000000-0000-4000-8000-000000000001
+      status: BLOCKED
+      expiry: "2811"
+      single-limit: 1000000
+    - id: c0000000-0000-4000-8000-000000000004
+      pan-token: 7a000000-0000-4000-8000-000000000004
+      account-id: a0000000-0000-4000-8000-000000000002
+      status: ACTIVE
+      expiry: "2412"
+      single-limit: 1000000
+    - id: c0000000-0000-4000-8000-000000000005
+      pan-token: 7a000000-0000-4000-8000-000000000005
+      account-id: a0000000-0000-4000-8000-000000000003
+      status: ACTIVE
+      expiry: "2905"
+      single-limit: 1000000

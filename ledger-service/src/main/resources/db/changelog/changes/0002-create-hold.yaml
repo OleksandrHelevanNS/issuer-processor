@@ -1,0 +1,77 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0002-create-hold
+      author: ledger-service
+      changes:
+        - createTable:
+            tableName: hold
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_hold
+              - column:
+                  name: authorization_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_hold_authorization_id
+              - column:
+                  name: account_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_hold_account
+                    references: account(id)
+              - column:
+                  name: amount
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: currency
+                  type: char(3)
+              - column:
+                  name: description
+                  type: varchar(64)
+              - column:
+                  name: status
+                  type: varchar(16)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: expires_at
+                  type: timestamp with time zone
+              - column:
+                  name: released_at
+                  type: timestamp with time zone
+        - sql:
+            sql: >-
+              ALTER TABLE hold
+                ADD CONSTRAINT ck_hold_amount CHECK (amount >= 0),
+                ADD CONSTRAINT ck_hold_status CHECK (status IN ('ACTIVE', 'RELEASED', 'EXPIRED')),
+                ADD CONSTRAINT ck_hold_active_has_account CHECK (status <> 'ACTIVE' OR account_id IS NOT NULL)
+        - createIndex:
+            tableName: hold
+            indexName: ix_hold_account_id
+            columns:
+              - column:
+                  name: account_id
+        - createIndex:
+            tableName: hold
+            indexName: ix_hold_status_expires_at
+            columns:
+              - column:
+                  name: status
+              - column:
+                  name: expires_at
+      rollback:
+        - dropTable:
+            tableName: hold

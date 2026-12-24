@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: visa-gateway-service
+
+server:
+  port: ${VISA_GATEWAY_SERVER_PORT:8087}
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+issuer:
+  iso8583:
+    port: ${ISO8583_PORT:8000}
+    max-sessions: ${ISO8583_MAX_SESSIONS:100}
+  services:
+    acquirer-id: "400001"
+    token-vault-url: ${TOKEN_VAULT_SERVICE_URL:http://localhost:8086}
+    hsm-url: ${HSM_SERVICE_URL:http://localhost:8088}
+    authorization-url: ${AUTHORIZATION_SERVICE_URL:http://localhost:8081}
+    connect-timeout: PT0.2S
+    read-timeout: PT2S
+
+logging:
+  level:
+    root: ${LOG_LEVEL:INFO}

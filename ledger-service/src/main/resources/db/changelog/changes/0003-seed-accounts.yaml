@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0003-seed-accounts
+      author: ledger-service
+      changes:
+        - sql:
+            sql: >-
+              INSERT INTO account (id, number, currency, balance, reserved, status) VALUES
+                ('a0000000-0000-4000-8000-000000000001', 'UA213223130000026007233566001', '980', 1000000, 0, 'ACTIVE'),
+                ('a0000000-0000-4000-8000-000000000002', 'UA213223130000026007233566002', '980', 5000, 0, 'ACTIVE'),
+                ('a0000000-0000-4000-8000-000000000003', 'UA213223130000026007233566003', '980', 500000, 0, 'BLOCKED')
+      rollback:
+        - sql:
+            sql: DELETE FROM account WHERE id IN ('a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000003')

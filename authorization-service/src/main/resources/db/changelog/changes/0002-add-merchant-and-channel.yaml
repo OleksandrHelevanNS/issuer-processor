@@ -1,0 +1,31 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0002-add-merchant-and-channel
+      author: authorization-service
+      changes:
+        - addColumn:
+            tableName: card_authorization
+            columns:
+              - column:
+                  name: merchant_name
+                  type: varchar(40)
+              - column:
+                  name: merchant_country
+                  type: char(3)
+              - column:
+                  name: channel
+                  type: varchar(8)
+        - sql:
+            sql: >-
+              ALTER TABLE card_authorization
+                ADD CONSTRAINT ck_card_authorization_channel CHECK (channel IN ('POS', 'ECOM', 'ATM'))
+      rollback:
+        - dropColumn:
+            tableName: card_authorization
+            columns:
+              - column:
+                  name: merchant_name
+              - column:
+                  name: merchant_country
+              - column:
+                  name: channel

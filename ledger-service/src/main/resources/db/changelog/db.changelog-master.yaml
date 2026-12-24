@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - include:
+      file: changes/0000-create-schema.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/0001-create-account.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/0002-create-hold.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/0003-seed-accounts.yaml
+      relativeToChangelogFile: true

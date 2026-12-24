@@ -1,0 +1,67 @@
+name: issuer-processing
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    container_name: issuer-processing-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-issuer}
+      POSTGRES_USER: ${POSTGRES_USER:-issuer}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set (copy .env.example to .env)}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+  authorization-service:
+    profiles: [app]
+    build: {context: ., args: {MODULE: authorization-service}}
+    environment:
+      AUTHORIZATION_DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-issuer}
+      DB_USERNAME: ${DB_USERNAME:-issuer}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set}
+      CARD_SERVICE_URL: http://card-service:8082
+      FINCRIME_SERVICE_URL: http://fincrime-service:8084
+      LEDGER_SERVICE_URL: http://ledger-service:8083
+    ports: ["8081:8081"]
+    depends_on: {postgres: {condition: service_healthy}}
+  ledger-service:
+    profiles: [app]
+    build: {context: ., args: {MODULE: ledger-service}}
+    environment:
+      LEDGER_DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-issuer}
+      DB_USERNAME: ${DB_USERNAME:-issuer}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set}
+    ports: ["8083:8083"]
+    depends_on: {postgres: {condition: service_healthy}}
+  card-service:
+    profiles: [app]
+    build: {context: ., args: {MODULE: card-service}}
+    ports: ["8082:8082"]
+  fincrime-service:
+    profiles: [app]
+    build: {context: ., args: {MODULE: fincrime-service}}
+    ports: ["8084:8084"]
+  token-vault-service:
+    profiles: [app]
+    build: {context: ., args: {MODULE: token-vault-service}}
+    ports: ["8086:8086"]
+  hsm-simulator:
+    profiles: [app]
+    build: {context: ., args: {MODULE: hsm-simulator}}
+    ports: ["8088:8088"]
+  visa-gateway-service:
+    profiles: [app]
+    build: {context: ., args: {MODULE: visa-gateway-service}}
+    environment:
+      TOKEN_VAULT_SERVICE_URL: http://token-vault-service:8086
+      HSM_SERVICE_URL: http://hsm-simulator:8088
+      AUTHORIZATION_SERVICE_URL: http://authorization-service:8081
+    ports: ["8087:8087", "${ISO8583_PORT:-8000}:8000"]
+volumes:
+  pgdata:

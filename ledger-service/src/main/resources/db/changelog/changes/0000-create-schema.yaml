@@ -1,0 +1,10 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0000-create-schema
+      author: ledger-service
+      changes:
+        - sql:
+            sql: CREATE SCHEMA IF NOT EXISTS ledger
+      rollback:
+        - sql:
+            sql: DROP SCHEMA IF EXISTS ledger CASCADE

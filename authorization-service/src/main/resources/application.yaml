@@ -1,0 +1,40 @@
+spring:
+  application:
+    name: authorization-service
+  datasource:
+    url: ${AUTHORIZATION_DB_URL:jdbc:postgresql://localhost:5433/issuer}
+    username: ${DB_USERNAME:issuer}
+    password: ${DB_PASSWORD}
+    hikari:
+      schema: auth
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+      pool-name: authorization-db-pool
+  liquibase:
+    enabled: ${LIQUIBASE_ENABLED:true}
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    default-schema: auth
+    liquibase-schema: public
+    database-change-log-table: auth_databasechangelog
+    database-change-log-lock-table: auth_databasechangeloglock
+
+server:
+  port: ${AUTHORIZATION_SERVER_PORT:8081}
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+issuer:
+  services:
+    card-url: ${CARD_SERVICE_URL:http://localhost:8082}
+    fincrime-url: ${FINCRIME_SERVICE_URL:http://localhost:8084}
+    ledger-url: ${LEDGER_SERVICE_URL:http://localhost:8083}
+    connect-timeout: PT0.2S
+    read-timeout: PT0.5S
+
+logging:
+  level:
+    root: ${LOG_LEVEL:INFO}

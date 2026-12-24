@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: hsm-simulator
+
+server:
+  port: ${HSM_SERVER_PORT:8088}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+issuer:
+  hsm:
+    cvv2:
+      "4111111111111111": "123"
+      "4242424242424242": "456"
+      "4000056655665556": "789"
+      "4012888888881881": "321"
+      "4000000000000002": "555"

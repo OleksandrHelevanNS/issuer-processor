@@ -1,0 +1,10 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0000-create-schema
+      author: authorization-service
+      changes:
+        - sql:
+            sql: CREATE SCHEMA IF NOT EXISTS auth
+      rollback:
+        - sql:
+            sql: DROP SCHEMA auth
